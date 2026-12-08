@@ -37,15 +37,16 @@ RETRYABLE_STATUSES = (429, 500, 503)
 
 
 class QuotaExceededError(Exception):
-    """ The YouTube API daily quota is exhausted """
+    """The YouTube API daily quota is exhausted"""
 
 
 class MutationBudgetError(Exception):
-    """ The --max_mutations budget for this run was reached """
+    """The --max_mutations budget for this run was reached"""
 
 
 class RunStats:
-    """ Per-run counters for API quota accounting """
+    """Per-run counters for API quota accounting"""
+
     quota_spent = 0
     mutations_performed = 0
 
@@ -88,10 +89,9 @@ def retry_execute(request: Any, max_retries: int = 5, cost: int = 1) -> dict[str
                     "YouTube API daily quota exhausted; it resets at midnight Pacific time. "
                     "Prefer dump + local_* commands to conserve quota."
                 ) from e
-            retryable = e.resp.status in RETRYABLE_STATUSES or \
-                (e.resp.status == 403 and reasons & RETRYABLE_403_REASONS)
+            retryable = e.resp.status in RETRYABLE_STATUSES or (e.resp.status == 403 and reasons & RETRYABLE_403_REASONS)
             if retryable and attempt < max_retries - 1:
-                wait = 2 ** attempt
+                wait = 2**attempt
                 logger.warning("API error %s, retrying in %ss (attempt %s/%s)", e.resp.status, wait, attempt + 1, max_retries)
                 time.sleep(wait)
             else:
@@ -198,7 +198,9 @@ def delete_playlist_item_by_id(youtube: Any, playlist_item_id: str) -> None:
     perform_mutation(request)
 
 
-def cleanup_items(youtube: Any, items: list[dict[str, Any]], *, dedup: bool, check_deleted: bool, check_privatized: bool, do_delete: bool) -> None:
+def cleanup_items(
+    youtube: Any, items: list[dict[str, Any]], *, dedup: bool, check_deleted: bool, check_privatized: bool, do_delete: bool
+) -> None:
     logger = logging.getLogger()
     seen: set[str] = set()
     saw = 0
@@ -313,13 +315,38 @@ def get_items_from_playlist_names(youtube: Any, names: list[str]) -> list[dict[s
 
 
 METADATA_FIELDNAMES = [
-    "video_id", "title", "description", "duration", "upload_date",
-    "uploader", "uploader_id", "channel", "channel_id",
-    "view_count", "like_count", "comment_count", "average_rating",
-    "age_limit", "categories", "tags", "is_live", "was_live", "live_status",
-    "resolution", "fps", "vcodec", "acodec", "width", "height",
-    "thumbnail", "webpage_url", "availability", "playable_in_embed",
-    "channel_follower_count", "language", "subtitles_available",
+    "video_id",
+    "title",
+    "description",
+    "duration",
+    "upload_date",
+    "uploader",
+    "uploader_id",
+    "channel",
+    "channel_id",
+    "view_count",
+    "like_count",
+    "comment_count",
+    "average_rating",
+    "age_limit",
+    "categories",
+    "tags",
+    "is_live",
+    "was_live",
+    "live_status",
+    "resolution",
+    "fps",
+    "vcodec",
+    "acodec",
+    "width",
+    "height",
+    "thumbnail",
+    "webpage_url",
+    "availability",
+    "playable_in_embed",
+    "channel_follower_count",
+    "language",
+    "subtitles_available",
     "automatic_captions_available",
 ]
 
@@ -375,11 +402,13 @@ def get_video_metadata(video_id: str) -> dict[str, Any] | None:
     video_url = f"https://www.youtube.com/watch?v={video_id}"
     try:
         logger.info("Fetching data for ID: %s...", video_id)
-        with yt_dlp.YoutubeDL({
-            "quiet": True,
-            "no_warnings": True,
-            "ignore_no_formats_error": True,
-        }) as ydl:
+        with yt_dlp.YoutubeDL(
+            {
+                "quiet": True,
+                "no_warnings": True,
+                "ignore_no_formats_error": True,
+            }
+        ) as ydl:
             info_dict = ydl.extract_info(video_url, download=False)
         if not info_dict:
             return None
@@ -415,10 +444,10 @@ def get_video_metadata(video_id: str) -> dict[str, Any] | None:
             "playable_in_embed": info_dict.get("playable_in_embed", ""),
             "channel_follower_count": info_dict.get("channel_follower_count", ""),
             "language": info_dict.get("language", ""),
-            "subtitles_available":
-                ", ".join(info_dict.get("subtitles", {}).keys()) if info_dict.get("subtitles") else "",
-            "automatic_captions_available":
-                ", ".join(info_dict.get("automatic_captions", {}).keys()) if info_dict.get("automatic_captions") else "",
+            "subtitles_available": ", ".join(info_dict.get("subtitles", {}).keys()) if info_dict.get("subtitles") else "",
+            "automatic_captions_available": ", ".join(info_dict.get("automatic_captions", {}).keys())
+            if info_dict.get("automatic_captions")
+            else "",
         }
     except (yt_dlp.utils.YoutubeDLError, OSError) as e:
         logger.warning("An unexpected error occurred for ID %s: %s", video_id, e)

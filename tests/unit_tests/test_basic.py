@@ -62,9 +62,11 @@ def _make_http_error(status: int, reason: str | None = None) -> HttpError:
 class TestPagedRequestSinglePage(unittest.TestCase):
     def test_single_page(self) -> None:
         items = [_make_item("v1"), _make_item("v2")]
-        mock_f = MagicMock(return_value=MagicMock(
-            execute=MagicMock(return_value={ITEMS_TOKEN: items}),
-        ))
+        mock_f = MagicMock(
+            return_value=MagicMock(
+                execute=MagicMock(return_value={ITEMS_TOKEN: items}),
+            )
+        )
         pr = PagedRequest(f=mock_f, kwargs={"part": "snippet"})
         result = pr.get_all_items()
         assert result == items
@@ -94,9 +96,11 @@ class TestPagedRequestSinglePage(unittest.TestCase):
         assert result[1]["snippet"]["resourceId"]["videoId"] == "v2"
 
     def test_empty_page(self) -> None:
-        mock_f = MagicMock(return_value=MagicMock(
-            execute=MagicMock(return_value={ITEMS_TOKEN: []}),
-        ))
+        mock_f = MagicMock(
+            return_value=MagicMock(
+                execute=MagicMock(return_value={ITEMS_TOKEN: []}),
+            )
+        )
         pr = PagedRequest(f=mock_f, kwargs={})
         result = pr.get_all_items()
         assert result == []
@@ -128,10 +132,19 @@ class TestGetPlaylistIdsFromNames(unittest.TestCase):
 
 
 class TestCleanupItems(unittest.TestCase):
-    def _run_cleanup(self, items: list[dict[str, Any]], *, dedup: bool = False, check_deleted: bool = False, check_privatized: bool = False, do_delete: bool = True) -> MagicMock:
+    def _run_cleanup(
+        self,
+        items: list[dict[str, Any]],
+        *,
+        dedup: bool = False,
+        check_deleted: bool = False,
+        check_privatized: bool = False,
+        do_delete: bool = True,
+    ) -> MagicMock:
         youtube = MagicMock()
         cleanup_items(
-            youtube, items,
+            youtube,
+            items,
             dedup=dedup,
             check_deleted=check_deleted,
             check_privatized=check_privatized,

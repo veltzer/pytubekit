@@ -1,6 +1,7 @@
 """
 main entry point to the program
 """
+
 import csv
 import logging
 import os
@@ -92,10 +93,7 @@ if TYPE_CHECKING:
 def get_channel_id() -> None:
     youtube = get_youtube()
     channels_obj = get_youtube_channels(youtube)
-    request = channels_obj.list(
-        part="id",
-        mine=True
-    )
+    request = channels_obj.list(part="id", mine=True)
     response = retry_execute(request)
     channel_id = response["items"][0]["id"]
     if ConfigChannelId.watch_later:
@@ -170,7 +168,8 @@ def cleanup() -> None:
         playlist_ids = get_my_playlists_ids(youtube)
     items = get_all_items_from_playlist_ids(youtube, playlist_ids)
     cleanup_items(
-        youtube, items,
+        youtube,
+        items,
         dedup=ConfigCleanup.dedup,
         check_deleted=ConfigCleanup.deleted,
         check_privatized=ConfigCleanup.privatized,
@@ -345,12 +344,14 @@ def export_csv() -> None:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         for position, item in enumerate(items, start=1):
-            writer.writerow({
-                "position": position,
-                "video_id": item["snippet"]["resourceId"]["videoId"],
-                "title": item["snippet"].get("title", ""),
-                "channel": item["snippet"].get("videoOwnerChannelTitle", ""),
-            })
+            writer.writerow(
+                {
+                    "position": position,
+                    "video_id": item["snippet"]["resourceId"]["videoId"],
+                    "title": item["snippet"].get("title", ""),
+                    "channel": item["snippet"].get("videoOwnerChannelTitle", ""),
+                }
+            )
     logger.info("exported %s items to [%s]", len(items), ConfigExportCsv.export_csv_path)
 
 
@@ -383,7 +384,8 @@ def overflow() -> None:
     logger = logging.getLogger()
     youtube = get_youtube()
     source_id, destination_id = get_playlist_ids_from_names(
-        youtube, [ConfigOverflow.source, ConfigOverflow.destination],
+        youtube,
+        [ConfigOverflow.source, ConfigOverflow.destination],
     )
     destination_count = get_playlist_item_count(youtube, destination_id)
     available = MAX_PLAYLIST_ITEMS - destination_count
@@ -649,10 +651,7 @@ def stats() -> None:
         else:
             r = create_playlists_request(youtube)
             all_playlists = r.get_all_items()
-            items = [
-                (pl["snippet"]["title"], pl["contentDetails"]["itemCount"])
-                for pl in all_playlists
-            ]
+            items = [(pl["snippet"]["title"], pl["contentDetails"]["itemCount"]) for pl in all_playlists]
         print_stats_summary(items, "playlists")
 
 
@@ -662,20 +661,13 @@ def stats() -> None:
 def channels() -> None:
     youtube = get_youtube()
     channels_obj = get_youtube_channels(youtube)
-    request = channels_obj.list(
-        part="snippet,contentDetails,statistics",
-        mine=True
-    )
+    request = channels_obj.list(part="snippet,contentDetails,statistics", mine=True)
     response = retry_execute(request)
     pretty_print(response)
     for item in response["items"]:
         f_channel_id = item["id"]
         playlists_obj = get_youtube_playlists(youtube)
-        request = playlists_obj.list(
-            part="snippet,contentDetails",
-            channelId=f_channel_id,
-            maxResults=25
-        )
+        request = playlists_obj.list(part="snippet,contentDetails", channelId=f_channel_id, maxResults=25)
         res = retry_execute(request)
         pretty_print(res)
 

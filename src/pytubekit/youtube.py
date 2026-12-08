@@ -4,6 +4,7 @@ Module that handles the interaction with the yt_dlp library
 References:
 - https://github.com/yt-dlp/yt-dlp#embedding-yt-dlp
 """
+
 import logging
 
 import yt_dlp
